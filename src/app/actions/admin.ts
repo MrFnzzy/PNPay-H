@@ -240,7 +240,7 @@ export async function markAllAdminNotificationsReadAction(): Promise<void> {
   revalidatePath("/admin", "layout");
 }
 
-/* ---- email delivery troubleshooting. Each action: requireRole("admin"); the service re-checks the actor. ---- */
+/* ---- email delivery troubleshooting (Phase 4). Each action: requireRole("admin"); the service re-checks the actor. ---- */
 
 /** The page maps these fixed codes to messages; arbitrary text is never carried in the URL. */
 function emailErrorCode(err: unknown): "not_failed" | "forbidden" | "failed" {
