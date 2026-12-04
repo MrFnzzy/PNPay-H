@@ -34,7 +34,7 @@ export function deriveInstallmentStatus(dueDate: string, today: string, submissi
   return dueDate < today ? "overdue" : "not_yet_due";
 }
 
-/** Unpaid installments past their due date and not awaiting review (D-018). */
+/** Unpaid installments past their due date and not awaiting review. */
 export function countsAsOverdue(status: InstallmentStatus, dueDate: string, today: string): boolean {
   return dueDate < today && (status === "overdue" || status === "requires_resubmission");
 }

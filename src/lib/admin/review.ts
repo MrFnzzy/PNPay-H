@@ -70,7 +70,7 @@ export interface ReviewResult {
  * LLD 9.2. ONE transaction covers: lock installment + submission, eligibility and duplicate checks, the submission
  * status, the review-history row and the student notification. Any failure rolls everything back and no success is
  * returned. Lock order (installment, then submission) matches submitReceipt() so the two cannot deadlock.
- * Installment status is derived (D-020): once the submission row changes inside this transaction, the derived
+ * Installment status is derived: once the submission row changes inside this transaction, the derived
  * installment status changes with it, so the two can never disagree.
  */
 export async function reviewSubmission(adminId: string, raw: Record<string, unknown>, now = new Date()): Promise<ReviewResult> {
@@ -94,7 +94,7 @@ export async function reviewSubmission(adminId: string, raw: Record<string, unkn
       if (s.obligationId !== o.obligationId || s.studentId !== o.studentId) {
         throw new UserFacingError("This submission does not match its installment. It cannot be reviewed.", "inconsistent", 409);
       }
-      // Eligibility / valid transition: only Pending Review can be decided (D-031).
+      // Eligibility / valid transition: only Pending Review can be decided.
       if (s.status !== "pending_review") throw new UserFacingError(STATE_MESSAGE[s.status], "invalid_transition", 409);
 
       if (decision === "verified") {
@@ -102,7 +102,7 @@ export async function reviewSubmission(adminId: string, raw: Record<string, unkn
           throw new UserFacingError("The installment amount changed after this receipt was submitted. Request a correction so the student can submit again.", "amount_mismatch", 409);
         }
         // Duplicate-transaction protection. The partial unique indexes make these states impossible through normal
-        // flows (D-023); the explicit checks give a clear message and guard against any bypass.
+        // flows; the explicit checks give a clear message and guard against any bypass.
         const [alreadyPaid] = await tx
           .select({ id: sub.submissionId })
           .from(sub)
