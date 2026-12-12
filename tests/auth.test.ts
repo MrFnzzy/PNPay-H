@@ -87,6 +87,12 @@ describe("Registration", () => {
     expect(registerSchema.safeParse(validRegistration({ confirmPassword: "Different1Password" })).success).toBe(false);
     expect(registerSchema.safeParse(validRegistration({ email: "not-an-email" })).success).toBe(false);
     expect(registerSchema.safeParse(validRegistration({ fullName: "" })).success).toBe(false);
+    for (const bad of ["Juan 123", "12345", "J0hn Doe", "Juan Dela Cruz 2", "Juan_Cruz", "Juan@Cruz", "Juan (Jr)"]) {
+      expect(registerSchema.safeParse(validRegistration({ fullName: bad })).success, `should reject "${bad}"`).toBe(false);
+    }
+    for (const good of ["Juan Dela Cruz", "Maria Clara O'Brien", "Ana-Liza M. Santos", "José Ñoño", "Dela   Cruz"]) {
+      expect(registerSchema.safeParse(validRegistration({ fullName: good })).success, `should accept "${good}"`).toBe(true);
+    }
     expect(registerSchema.safeParse(validRegistration({ batch: "" })).success).toBe(false);
     expect(registerSchema.safeParse(validRegistration({ batch: "2025" })).success).toBe(false);
     for (const b of ["2026", "2027", "2028", "alumni"]) expect(registerSchema.safeParse(validRegistration({ batch: b })).success).toBe(true);
