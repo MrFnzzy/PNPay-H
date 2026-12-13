@@ -383,3 +383,6 @@
 .lp-eyebrow,.lp-pill,.lp-chip{font-family:"Fredoka",sans-serif;background:rgba(255,255,255,.7);color:#2c7fc0;border:1px solid var(--brand)}
 .lp-icon-chip{background:#e6f1fc;color:var(--brand-deep)}
 .lp-cta{background:transparent}
+
+/* Fix: remove the full-width white strip behind the floating nav pill. */
+.lp-nav-wrap{background:transparent;border:0;box-shadow:none}
