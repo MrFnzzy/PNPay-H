@@ -35,7 +35,7 @@ export default function RegisterForm({ batches }: { batches: string[] }) {
       }}
     >
       {state.message && <Alert kind="error">{state.message}</Alert>}
-      <Field label="Full name" name="fullName" defaultValue={v.fullName} error={e.fullName} autoComplete="name" required maxLength={150} />
+      <Field label="Full name - (Last name, First name, Middle initial)" name="Full name - (Last name, First name, Middle initial)" defaultValue={v.fullName} error={e.fullName} autoComplete="name" required maxLength={150} />
       <Field label="Student ID" name="studentId" defaultValue={v.studentId} error={e.studentId} required maxLength={30} />
       <Field label="Email" name="email" type="email" defaultValue={v.email} error={e.email} autoComplete="email" required maxLength={254} />
       <Field label="Course (optional)" name="course" defaultValue={v.course} error={e.course} maxLength={100} />
