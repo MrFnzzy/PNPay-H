@@ -75,3 +75,109 @@ button[aria-busy="true"]{cursor:progress}
 .btn-small{min-height:32px;padding:.3rem .7rem;font-size:.74rem}.admin-student-overview+.alert,.alert+.alert{margin-top:.75rem}
 .batch-calendar{margin-bottom:18px}.batch-calendar .row{align-items:flex-start;gap:12px;flex-wrap:wrap}.batch-totals{display:flex;gap:8px;flex-wrap:wrap}.batch-totals span{font-size:.72rem;font-weight:850;padding:.2rem .6rem;border-radius:999px;border:1px solid transparent}.batch-totals .paid{background:#dff9df;border-color:#a7e6bc;color:#13743a}.batch-totals .due{background:#fff0f1;border-color:#ffb5b9;color:#a62930}.batch-totals .not-due{background:#fff6d9;border-color:#f5d67f;color:#8f690e}.batch-students{display:grid;gap:14px;margin-top:14px}.student-calendar{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}.mini-calendar{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:10px}.mini-calendar .admin-month-chip{padding:7px 9px;border-radius:10px;gap:1px}.mini-calendar .admin-month-chip strong{font-size:.74rem}.mini-calendar .admin-month-chip small{font-size:.64rem}
 .batch-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}.batch-tab{display:inline-flex;align-items:center;gap:7px;padding:.5rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--dark);font-weight:850;text-decoration:none;transition:background .15s ease,border-color .15s ease}.batch-tab small{font-size:.7rem;opacity:.7}.batch-tab:hover{border-color:var(--orange);background:#fff7ed}.batch-tab.active{background:var(--orange);border-color:var(--orange);color:#fff}.student-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}.student-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);text-decoration:none;min-height:92px;transition:border-color .15s ease,box-shadow .15s ease}.student-card:hover{border-color:var(--orange);box-shadow:0 4px 12px rgba(15,23,42,.08)}.student-card.active{border-color:var(--orange);background:#fff7ed;box-shadow:0 0 0 2px rgba(249,115,22,.25)}.student-card .paid-count{font-weight:900;color:#13743a;font-size:.95rem}.student-card small{color:var(--muted);font-size:.7rem}.batch-calendar .student-calendar{margin-top:16px}
+
+/* ==========================================================================
+   Figma theme (PNPAY-H): Fredoka type, sky-blue gradient canvas, #58afed primary,
+   #ffa11d accent, glass cards. Appended last so it overrides earlier layers;
+   markup, routes and behaviour are unchanged.
+   ========================================================================== */
+:root{
+  --fg-blue:#58afed; --fg-blue-deep:#47a8ee; --fg-orange:#ffa11d; --fg-black:#000;
+  --fg-sky:linear-gradient(-87.6deg,#94c0f0 1.2%,rgba(179,193,249,.7) 1.25%,#a5cdf8 23.6%,rgba(217,230,244,.74) 71.5%,#a5cdf8 96.1%,#abcef5 96.1%);
+  --fg-glass:rgba(205,222,253,.44); --fg-glass-line:#58afed; --fg-grey-line:#868686;
+  --fg-display:"Fredoka One","Fredoka",ui-rounded,system-ui,sans-serif; --fg-body:"Fredoka",ui-rounded,system-ui,sans-serif;
+  --brand:#58afed; --brand-deep:#47a8ee; --orange:#ffa11d; --orange-deep:#d9800a;
+  --bg:#d9e6f4; --line:#a9cdf3; --ink:#000; --text:#111; --muted:#5c6b78;
+}
+html{background:#a5cdf8}
+body{font-family:var(--fg-body);color:#111;background:var(--fg-sky) fixed;background-image:var(--fg-sky)}
+h1,h2,h3,h4{font-family:var(--fg-display);font-weight:400;color:#000;letter-spacing:0}
+.brand-word{font-family:var(--fg-display);font-weight:400;color:#000;letter-spacing:0}
+.brand-word>span{color:var(--fg-orange)}
+a{color:var(--fg-blue-deep)} a:hover{color:#2c8fd8}
+:focus-visible{outline-color:var(--fg-orange)}
+
+/* Buttons: pill, Fredoka, soft drop shadow (Sign In = orange, Create = blue) */
+.btn{font-family:var(--fg-body);font-weight:500;font-size:.95rem;border:0;border-radius:999px;background:var(--fg-blue);color:#fff;padding:.7rem 1.5rem;box-shadow:0 10px 22px rgba(71,168,238,.35)}
+.btn:hover{background:var(--fg-blue-deep);color:#fff;box-shadow:0 14px 28px rgba(71,168,238,.42)}
+.btn-secondary{background:#fff;color:#2c7fc0;border:1px solid var(--fg-blue);box-shadow:none}
+.btn-secondary:hover{background:#eaf4fd;color:#1f6fb0;border-color:var(--fg-blue-deep);box-shadow:none}
+.btn-danger{background:#e8575c;border:0;box-shadow:0 10px 22px rgba(232,87,92,.28)}
+.btn-danger:hover{background:#cf4045}
+
+/* Inputs */
+label,.field label{font-family:var(--fg-body);font-weight:500;font-size:.85rem;color:#000}
+input,select,textarea{font-family:var(--fg-body);border:1px solid var(--fg-grey-line);border-radius:12px;background:#fff;color:#111}
+input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--fg-blue);outline:3px solid rgba(88,175,237,.35)}
+
+/* Glass cards */
+.card,.stat,.notif,.table-wrap,.review-intro,.student-calendar,.student-card{
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(222,234,252,.62));
+  border:1px solid var(--fg-glass-line);border-radius:15px;
+  box-shadow:0 6px 18px rgba(71,128,190,.14),inset 0 1px 0 rgba(255,255,255,.7);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.stat:hover,.card:hover,.notif:hover{border-color:var(--fg-blue-deep);box-shadow:0 12px 26px rgba(71,128,190,.2)}
+.stat:after{display:none}
+.stat .label{font-family:var(--fg-body);font-weight:600;font-size:.72rem;letter-spacing:.03em;color:#4a5560;text-transform:uppercase}
+.stat .label a{color:#4a5560}
+.stat .value{font-family:var(--fg-display);font-weight:400;font-size:clamp(1.6rem,2.4vw,2.1rem);letter-spacing:0;color:#000}
+.notif.unread{border-left:4px solid var(--fg-orange);background:linear-gradient(145deg,#fff,#eef5fe)}
+table.grid th{background:rgba(88,175,237,.14);color:#2c4b66;font-family:var(--fg-body);font-weight:600}
+table.grid td{color:#222;border-bottom-color:rgba(88,175,237,.2)}
+table.grid tbody tr:hover{background:rgba(88,175,237,.1)}
+
+/* Progress bar: outlined track, #47a8ee fill */
+.progress{height:9px;background:rgba(255,255,255,.7);border:1px solid rgba(97,95,95,.58);border-radius:20px}
+.progress>span{background:var(--fg-blue-deep);border-radius:20px}
+
+/* Status pills */
+.pill{font-family:var(--fg-body);font-weight:500}
+.s-paid,.s-verified{background:#e8f7ee;border-color:#9fdcb7;color:#1d7a46}
+.s-pending_verification,.s-pending_review{background:#e6f2fd;border-color:#9bc9f2;color:#2a72b5}
+.s-not_yet_due{background:rgba(255,255,255,.7);border-color:#bfc8d1;color:#5c6b78}
+.s-overdue,.s-requires_resubmission,.s-needs_correction,.s-rejected{background:#fdeced;border-color:#f2b3b6;color:#b3363c}
+
+/* Calendar months (Paid / Due / Not due legend) */
+.month-tile,.status-month{border-radius:15px;box-shadow:0 6px 16px rgba(71,128,190,.16);font-family:var(--fg-body)}
+.status-month.paid,.month-tile.complete{background:linear-gradient(145deg,#e9f9ef,#c7efd6);border:1px solid #8fd6ab;color:#14532d}
+.status-month.due,.month-tile.current{background:linear-gradient(145deg,#fff1f1,#ffd2d4);border:1px solid #f08b90;color:#7f1d22}
+.status-month.not-due,.month-tile.future{background:linear-gradient(145deg,#f6f8fb,#e3eaf3);border:1px solid #c3cfdd;color:#3d4c5c}
+.month-tile.review{background:linear-gradient(145deg,#fff7e8,#ffe3b3);border:1px solid #f4c46f;color:#6b4300}
+.status-month.selected{border-color:var(--fg-blue-deep);outline:3px solid rgba(88,175,237,.3)}
+.status-month strong,.month-tile strong{font-family:var(--fg-display);font-weight:400;letter-spacing:0}
+.legend-dot.paid{background:#39c66a}.legend-dot.due{background:#ff5b62}.legend-dot.not-due{background:#9aa8b6}
+.payment-modal{background:#fff;border:1px solid var(--fg-blue);border-radius:20px}
+
+/* Portal: white sidebar, light-blue active item, orange pill log out */
+.app-frame{background:transparent}
+.sidebar{background:#fff;border-right:0;box-shadow:6px 0 24px rgba(71,128,190,.12)}
+.sidebar-kicker{font-family:var(--fg-body);font-weight:500;color:#6a7581;letter-spacing:.06em}
+.nav-link{font-family:var(--fg-body);font-weight:500;font-size:.92rem;color:#000;border-radius:12px;border:1px solid transparent}
+.nav-link:hover{background:#eaf4fd;color:#000;border-color:transparent}
+.nav-link.active{background:#bfe0f8;border-color:#a3d2f3;color:#000;font-weight:600}
+.nav-link.active:before{background:var(--fg-blue);width:4px;border-radius:0 4px 4px 0}
+.nav-link.active .nav-icon{color:#000}
+.badge-count{background:var(--fg-orange);border-color:var(--fg-orange);color:#fff}
+.mini-card{display:none}
+.logout-link{align-self:flex-start;margin:14px 0 0 24px;padding:.45rem 1.5rem;border-radius:999px;background:var(--fg-orange);color:#fff;font-family:var(--fg-body);font-weight:500;box-shadow:0 8px 18px rgba(255,161,29,.35)}
+.logout-link:hover{background:#f08f0a;color:#fff}
+.page-heading .eyebrow{font-family:var(--fg-body);font-weight:600;font-size:.95rem;letter-spacing:0;color:#000;text-transform:none}
+.heading-rule{display:none}
+.desktop-user{font-family:var(--fg-body);font-weight:500;font-size:.95rem;color:#000;text-transform:uppercase}
+.avatar{background:#e6f1fc;color:var(--fg-blue-deep);border:1px solid var(--fg-blue);box-shadow:none;width:40px;height:40px}
+.mobile-topbar{background:#fff}
+.container>h1:first-child,.container>h1{font-size:clamp(1.8rem,3vw,2.6rem)}
+
+/* Auth: centred white card on the sky gradient (story panel hidden on desktop to match Figma) */
+.auth-wrap{background:transparent;align-items:center}
+.auth-shell{width:min(100%,560px)}
+.auth-layout{display:block;min-height:0;border:0;border-radius:30px;background:#fff;box-shadow:0 24px 60px rgba(71,128,190,.28)}
+.auth-story,.auth-card-kicker{display:none}
+.auth-card{max-width:none;padding:clamp(28px,5vw,52px)}
+.auth-card h1{font-family:var(--fg-display);font-size:clamp(2rem,4vw,2.6rem);color:#000}
+.auth-subtitle{font-size:.98rem;color:#4a5560}
+.auth-brand{margin:0 0 16px 8px}.auth-brand .brand-word{font-size:1.5rem}
+.auth-back{color:var(--fg-blue-deep);font-size:.85rem}
+.auth-footer{color:#2f4a63}.auth-footer span:first-child{color:#000}
+.auth-card .btn{min-height:50px;font-size:1.05rem}
+@media(max-width:820px){.auth-layout{display:block}}

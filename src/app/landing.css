@@ -337,3 +337,49 @@
 .lp-step-num { background: var(--orange); color: #fff; font-family: Lexend, sans-serif; font-weight: 700; box-shadow: 0 4px 0 rgba(204, 102, 0, 0.45); }
 .lp-progress-fill { background: var(--brand); }
 @media (prefers-reduced-motion: reduce) { .lp-card:hover, .lp-faq-item:hover { transform: none; } }
+
+/* ==========================================================================
+   Figma theme for public pages (PNPAY-H): glass pill nav, sky gradient, Fredoka.
+   ========================================================================== */
+.lp{
+  --brand:#58afed; --brand-deep:#47a8ee; --orange:#ffa11d; --ink:#000; --muted:#3d4c5c; --line:#a9cdf3;
+  --bg:#d9e6f4; --bg-alt:#cfe2f8; --tint:#fff;
+  --lp-sky:linear-gradient(-87.6deg,#94c0f0 1.2%,rgba(179,193,249,.7) 1.25%,#a5cdf8 23.6%,rgba(217,230,244,.74) 71.5%,#a5cdf8 96.1%,#abcef5 96.1%);
+  --lp-display:"Fredoka One","Fredoka",ui-rounded,system-ui,sans-serif;
+  font-family:"Fredoka",ui-rounded,system-ui,sans-serif;background:var(--lp-sky) fixed
+}
+.lp .heading-1,.lp .heading-2,.lp .heading-3,.lp .heading-4,.lp .heading-5,.lp .heading-6{font-family:var(--lp-display);font-weight:400;letter-spacing:0;color:#000}
+.lp .lp-gradient-text{background:none;-webkit-text-fill-color:#000;color:#000}
+.lp-section,.lp-hero,.lp-alt{background:transparent}
+.lp-alt{background:rgba(255,255,255,.35)}
+.lp-footer{background:rgba(255,255,255,.7);border-top:1px solid var(--line)}
+.lp-brand-word{font-family:var(--lp-display);font-weight:400;letter-spacing:0;color:#000}
+.lp-brand-word span{color:var(--orange)}
+/* Nav: wide frosted pill with underlined active link in blue */
+.lp-nav{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.7);border-radius:999px;box-shadow:0 8px 28px rgba(71,128,190,.18);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.lp-nav-link{font-family:"Fredoka",sans-serif;font-weight:400;color:#000;border-radius:999px;background:transparent!important;position:relative}
+.lp-nav-link:hover{color:var(--brand-deep)}
+.lp-nav-link[aria-current="location"]{color:var(--brand)}
+.lp-nav-link[aria-current="location"]:after{content:"";position:absolute;left:var(--space-100);right:var(--space-100);bottom:2px;height:3px;border-radius:60px;background:var(--brand)}
+/* Buttons: orange Sign In, blue Create account, soft glow */
+.lp-btn{font-family:"Fredoka",sans-serif;font-weight:500;border-radius:999px;box-shadow:0 12px 26px rgba(71,128,190,.3)}
+.lp-btn-primary{background:var(--brand);color:#fff}
+.lp-btn-primary:hover{background:var(--brand-deep);color:#fff}
+.lp-btn-dark,.lp-nav-signin,.lp-btn-ghost.lp-nav-signin{background:var(--orange);border-color:var(--orange);color:#fff}
+.lp-btn-dark:hover,.lp-nav-signin:hover{background:#f08f0a;color:#fff}
+.lp-btn-ghost{background:#fff;color:#2c7fc0;border-color:var(--brand)}
+.lp-btn:active{box-shadow:none}
+/* Ledger card in the hero */
+.lp-ledger{background:#fff;border:1px solid var(--brand);border-radius:24px;box-shadow:0 24px 54px rgba(71,128,190,.25)}
+.lp-ledger-summary{background:rgba(205,222,253,.44);border-radius:15px}
+.lp-progress{background:#fff;border:1px solid rgba(97,95,95,.58);border-radius:20px}
+.lp-progress-fill{background:#47a8ee;border-radius:20px}
+.lp-row{background:#fff;border:1px solid rgba(134,134,134,.78);border-radius:15px}
+/* Cards, FAQ, steps */
+.lp-card,.lp-faq-item{background:rgba(255,255,255,.82);border:1px solid var(--brand);border-radius:20px;box-shadow:0 8px 22px rgba(71,128,190,.16)}
+.lp-card:hover,.lp-faq-item:hover{box-shadow:0 14px 30px rgba(71,128,190,.24);background:#fff}
+.lp-faq-q{font-family:"Fredoka",sans-serif;font-weight:500;color:#000}
+.lp-step-num{background:var(--brand);color:#fff;font-family:var(--lp-display);font-weight:400;box-shadow:0 6px 14px rgba(71,168,238,.4)}
+.lp-eyebrow,.lp-pill,.lp-chip{font-family:"Fredoka",sans-serif;background:rgba(255,255,255,.7);color:#2c7fc0;border:1px solid var(--brand)}
+.lp-icon-chip{background:#e6f1fc;color:var(--brand-deep)}
+.lp-cta{background:transparent}

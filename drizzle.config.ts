@@ -1,4 +1,4 @@
-import { defineConfig } from "drizzle-kit";
+eimport { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
   dialect: "postgresql",
