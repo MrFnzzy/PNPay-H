@@ -1,10 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { authenticate, DuplicateError, homeFor, registerStudent, resendVerification, verifyEmailToken, type Role, type VerifyOutcome } from "@/lib/auth/service";
+import { authenticate, DuplicateError, homeFor, registerStudent, requestPasswordReset, resendVerification, resetPassword, verifyEmailToken, type ResetOutcome, type Role, type VerifyOutcome } from "@/lib/auth/service";
 import { clientIp, endSession, startSession } from "@/lib/auth/session";
 import { toSafeMessage } from "@/lib/errors";
-import { fieldErrors, loginSchema, registerSchema, resendSchema } from "@/lib/validation";
+import { fieldErrors, forgotPasswordSchema, loginSchema, registerSchema, resendSchema, resetPasswordSchema } from "@/lib/validation";
 
 export interface FormState {
   ok?: boolean;
@@ -87,5 +87,35 @@ export async function verifyEmailAction(_prev: VerifyState, fd: FormData): Promi
   } catch (err) {
     toSafeMessage(err);
     return { outcome: "invalid" };
+  }
+}
+
+export async function forgotPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const parsed = forgotPasswordSchema.safeParse({ email: str(fd, "email") });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: { email: str(fd, "email") } };
+  try {
+    const { limited } = await requestPasswordReset(parsed.data.email, await clientIp());
+    if (limited) return { message: "Too many requests. Please wait before requesting another email.", values: { email: parsed.data.email } };
+    // Same response whether or not the account exists.
+    return { ok: true, message: "If a verified account exists for that email, we have sent a password reset link. It expires in 60 minutes." };
+  } catch (err) {
+    return { message: toSafeMessage(err), values: { email: parsed.data.email } };
+  }
+}
+
+export interface ResetState {
+  outcome?: ResetOutcome;
+  message?: string;
+  fieldErrors?: Record<string, string>;
+}
+
+export async function resetPasswordAction(_prev: ResetState, fd: FormData): Promise<ResetState> {
+  const parsed = resetPasswordSchema.safeParse({ password: str(fd, "password"), confirmPassword: str(fd, "confirmPassword") });
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
+  try {
+    const outcome = await resetPassword(str(fd, "token"), parsed.data.password);
+    return { outcome };
+  } catch (err) {
+    return { message: toSafeMessage(err) };
   }
 }

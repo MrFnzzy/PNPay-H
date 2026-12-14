@@ -11,7 +11,9 @@ import {
   destroySession,
   getSessionUser,
   registerStudent,
+  requestPasswordReset,
   resendVerification,
+  resetPassword,
   verifyEmailToken,
 } from "@/lib/auth/service";
 import { registerSchema } from "@/lib/validation";
@@ -388,5 +390,66 @@ describe("Admin-approved batch window (database)", () => {
     const [p] = await db().insert(schema.batchRolloverProposals).values({ fromBatch: "2026", toBatch: "alumni", effectiveDate: "2027-01-01", affectedStudents: 0 }).returning();
     await approveBatchRollover(adminId, p.proposalId);
     expect(await getBatchOptions()).toEqual(["2027", "2028", "2029", "alumni"]);
+  });
+});
+
+describe("Password reset", () => {
+  const tokenFrom = () => {
+    const m = memoryOutbox().at(-1)?.text.match(/reset-password\?token=([A-Za-z0-9_%-]+)/);
+    if (!m) throw new Error("no reset email found");
+    return decodeURIComponent(m[1]);
+  };
+
+  it("R1. verified student gets a link and can set a new password; old one stops working", async () => {
+    await registerAndVerify();
+    await requestPasswordReset("juan@example.com");
+    expect(memoryOutbox().at(-1)?.subject).toMatch(/reset/i);
+    expect(await resetPassword(tokenFrom(), "NewStr0ngPassw0rd")).toBe("reset");
+    expect((await authenticate("juan@example.com", "Str0ngPassw0rd", "student")).ok).toBe(false);
+    expect((await authenticate("juan@example.com", "NewStr0ngPassw0rd", "student")).ok).toBe(true);
+  });
+
+  it("R2. unknown, unverified and admin emails send nothing but look the same", async () => {
+    await registerStudent(parse());
+    await createAdmin(ADMIN);
+    const before = memoryOutbox().length;
+    for (const e of ["nobody@example.com", "juan@example.com", ADMIN.email]) expect(await requestPasswordReset(e)).toEqual({ limited: false });
+    expect(memoryOutbox().length).toBe(before);
+  });
+
+  it("R3. token is single-use, and a new request invalidates the previous link", async () => {
+    await registerAndVerify();
+    await requestPasswordReset("juan@example.com");
+    const first = tokenFrom();
+    await requestPasswordReset("juan@example.com");
+    const second = tokenFrom();
+    expect(await resetPassword(first, "NewStr0ngPassw0rd")).toBe("invalid");
+    expect(await resetPassword(second, "NewStr0ngPassw0rd")).toBe("reset");
+    expect(await resetPassword(second, "Another1Passw0rd")).toBe("used");
+  });
+
+  it("R4. expired and garbage tokens are rejected", async () => {
+    await registerAndVerify();
+    await requestPasswordReset("juan@example.com");
+    const t = tokenFrom();
+    await db().update(schema.passwordResetTokens).set({ expiresAt: new Date(Date.now() - 1000) });
+    expect(await resetPassword(t, "NewStr0ngPassw0rd")).toBe("expired");
+    expect(await resetPassword("short", "NewStr0ngPassw0rd")).toBe("invalid");
+    expect(await resetPassword("z".repeat(43), "NewStr0ngPassw0rd")).toBe("invalid");
+  });
+
+  it("R5. reset signs the user out of every existing session", async () => {
+    const { userId } = await registerAndVerify();
+    const { token } = await createSession(userId, "student");
+    expect(await getSessionUser(token)).not.toBeNull();
+    await requestPasswordReset("juan@example.com");
+    await resetPassword(tokenFrom(), "NewStr0ngPassw0rd");
+    expect(await getSessionUser(token)).toBeNull();
+  });
+
+  it("R6. requests are rate limited per email", async () => {
+    await registerAndVerify();
+    for (let i = 0; i < 3; i++) expect(await requestPasswordReset("juan@example.com")).toEqual({ limited: false });
+    expect(await requestPasswordReset("juan@example.com")).toEqual({ limited: true });
   });
 });

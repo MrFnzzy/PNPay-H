@@ -117,6 +117,26 @@ export const emailVerificationTokens = pgTable(
   ],
 );
 
+/** Password reset tokens. Only an HMAC of the token is stored, never the raw token. Single use, short-lived. */
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    tokenId: uuid("token_id").primaryKey().default(sql`gen_random_uuid()`),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.userId, { onDelete: "cascade" }),
+    tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+    expiresAt: ts("expires_at").notNull(),
+    usedAt: ts("used_at"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("password_reset_tokens_hash_key").on(t.tokenHash),
+    index("password_reset_tokens_user_idx").on(t.userId),
+    index("password_reset_tokens_expires_idx").on(t.expiresAt),
+  ],
+);
+
 /** Server-side sessions. Cookie holds a random token; only its HMAC is stored. Deleting the row = logout. */
 export const sessions = pgTable(
   "sessions",

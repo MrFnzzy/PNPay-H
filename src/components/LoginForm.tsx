@@ -16,6 +16,11 @@ export default function LoginForm({ portal }: { portal: "student" | "admin" }) {
       <SubmitButton pending="Logging in…">Log in</SubmitButton>
       {portal === "student" && (
         <p className="muted">
+          <Link href="/forgot-password">Forgot password?</Link>
+        </p>
+      )}
+      {portal === "student" && (
+        <p className="muted">
           No account? <Link href="/register">Register</Link> · <Link href="/resend-verification">Resend verification email</Link>
         </p>
       )}

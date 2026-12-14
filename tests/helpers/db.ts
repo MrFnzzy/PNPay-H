@@ -3,7 +3,7 @@ import { getDb, schema } from "@/db";
 import { memoryOutbox } from "@/lib/email";
 
 export async function resetDb() {
-  await getDb().execute(sql`TRUNCATE users, payment_obligations, payment_submissions, payment_reviews, admin_audit_events, notifications, receipt_upload_intents, orphaned_uploads, email_verification_tokens, sessions, email_deliveries, rate_limit_events, payment_reminders, job_runs RESTART IDENTITY CASCADE`);
+  await getDb().execute(sql`TRUNCATE users, payment_obligations, payment_submissions, payment_reviews, admin_audit_events, notifications, receipt_upload_intents, orphaned_uploads, email_verification_tokens, password_reset_tokens, sessions, email_deliveries, rate_limit_events, payment_reminders, job_runs RESTART IDENTITY CASCADE`);
   memoryOutbox().length = 0;
 }
 

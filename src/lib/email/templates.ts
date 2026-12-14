@@ -16,6 +16,21 @@ export function verificationEmail(fullName: string, link: string, hours: number)
   return { subject, text, html };
 }
 
+export function passwordResetEmail(fullName: string, link: string, minutes: number) {
+  const subject = "Reset your PNPay-H password";
+  const text =
+    `Hello ${fullName},\n\n` +
+    `We received a request to reset the password for your PNPay-H account. Use this link to choose a new one:\n\n${link}\n\n` +
+    `This link expires in ${minutes} minutes and can be used once.\n` +
+    `If you did not request this, you can ignore this email; your password will not change.\n`;
+  const html =
+    `<p>Hello ${esc(fullName)},</p>` +
+    `<p>We received a request to reset the password for your PNPay-H account.</p>` +
+    `<p><a href="${esc(link)}">Choose a new password</a></p>` +
+    `<p>This link expires in ${minutes} minutes and can be used once. If you did not request this, you can ignore this email; your password will not change.</p>`;
+  return { subject, text, html };
+}
+
 /**
  * Payment notification email (Phase 4). The body is the in-app notification text plus one link: it never contains
  * receipt images, reference numbers, student IDs, reviewer remarks (OPEN-14 / D-040) or any token. Recipients sign

@@ -5,17 +5,18 @@ import { getDb, schema } from "@/db";
 import { getEnv } from "@/lib/env";
 import { UserFacingError, pgErrorInfo } from "@/lib/errors";
 import { sendTrackedEmail } from "@/lib/email";
-import { verificationEmail } from "@/lib/email/templates";
+import { passwordResetEmail, verificationEmail } from "@/lib/email/templates";
 import { clearEvents, countEvents, hit, recordEvent } from "@/lib/rate-limit";
 import type { RegisterInput } from "@/lib/validation";
 import { getDummyHash, hashPassword, verifyPassword } from "./passwords";
 import { generateToken, hashToken } from "./tokens";
 
-const { users, emailVerificationTokens, sessions } = schema;
+const { users, emailVerificationTokens, passwordResetTokens, sessions } = schema;
 
 export type Role = "student" | "admin";
 
 export const VERIFICATION_TTL_HOURS = 24;
+export const PASSWORD_RESET_TTL_MINUTES = 60;
 export const SESSION_TTL_MS: Record<Role, number> = {
   student: 7 * 24 * 3600_000,
   admin: 8 * 3600_000,
@@ -28,6 +29,9 @@ const RESEND_MAX_PER_EMAIL = 3;
 const RESEND_MAX_PER_IP = 10;
 const RESEND_WINDOW_MS = 60 * 60_000;
 const REGISTER_MAX_PER_IP = 10;
+const FORGOT_MAX_PER_EMAIL = 3;
+const FORGOT_MAX_PER_IP = 10;
+const FORGOT_WINDOW_MS = 60 * 60_000;
 
 export function verificationLink(token: string): string {
   return `${getEnv().APP_BASE_URL}/verify-email?token=${encodeURIComponent(token)}`;
@@ -179,6 +183,79 @@ export async function resendVerification(email: string, ip = "unknown"): Promise
     await sendVerification(user, token);
   }
   return { limited: false };
+}
+
+/* ------------------------------------------------------------------ password reset */
+
+export function passwordResetLink(token: string): string {
+  return `${getEnv().APP_BASE_URL}/reset-password?token=${encodeURIComponent(token)}`;
+}
+
+/**
+ * Always resolves without revealing whether the email exists (prevents account enumeration).
+ * Only active, verified student accounts get an email. Returns limited=true only when rate-limited.
+ */
+export async function requestPasswordReset(email: string, ip = "unknown"): Promise<{ limited: boolean }> {
+  const okEmail = await hit(`forgot:email:${email}`, FORGOT_MAX_PER_EMAIL, FORGOT_WINDOW_MS);
+  const okIp = await hit(`forgot:ip:${ip}`, FORGOT_MAX_PER_IP, FORGOT_WINDOW_MS);
+  if (!okEmail || !okIp) return { limited: true };
+
+  const db = getDb();
+  const [user] = await db
+    .select({ userId: users.userId, fullName: users.fullName, email: users.email, verified: users.emailVerifiedAt, active: users.isActive, role: users.role })
+    .from(users)
+    .where(eq(users.email, email));
+  if (user && user.role === "student" && user.active && user.verified) {
+    const token = generateToken();
+    await db.transaction(async (tx) => {
+      // Only one live reset link per user: remove older unused ones.
+      await tx.delete(passwordResetTokens).where(and(eq(passwordResetTokens.userId, user.userId), isNull(passwordResetTokens.usedAt)));
+      await tx.insert(passwordResetTokens).values({
+        userId: user.userId,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MINUTES * 60_000),
+      });
+    });
+    const mail = passwordResetEmail(user.fullName, passwordResetLink(token), PASSWORD_RESET_TTL_MINUTES);
+    await sendTrackedEmail({ to: user.email, ...mail }, { userId: user.userId, template: "password_reset" });
+  }
+  return { limited: false };
+}
+
+export type ResetOutcome = "reset" | "expired" | "used" | "invalid";
+
+/** Consumes a reset token exactly once, sets the new password and signs the user out everywhere. */
+export async function resetPassword(rawToken: string, newPassword: string): Promise<ResetOutcome> {
+  if (!rawToken || rawToken.length < 20 || rawToken.length > 200) return "invalid";
+  const tokenHash = hashToken(rawToken);
+  const passwordHash = await hashPassword(newPassword); // before the transaction: scrypt is slow
+  const db = getDb();
+
+  return db.transaction(async (tx) => {
+    const consumed = await tx
+      .update(passwordResetTokens)
+      .set({ usedAt: new Date() })
+      .where(and(eq(passwordResetTokens.tokenHash, tokenHash), isNull(passwordResetTokens.usedAt), gt(passwordResetTokens.expiresAt, new Date())))
+      .returning({ userId: passwordResetTokens.userId });
+
+    if (consumed.length === 1) {
+      const userId = consumed[0].userId;
+      const updated = await tx
+        .update(users)
+        .set({ passwordHash })
+        .where(and(eq(users.userId, userId), eq(users.isActive, true), eq(users.role, "student")))
+        .returning({ email: users.email });
+      if (updated.length === 0) return "invalid" as const; // account disabled since the link was issued; token stays consumed
+      await tx.delete(sessions).where(eq(sessions.userId, userId)); // a stolen session must not survive a reset
+      await tx.delete(passwordResetTokens).where(and(eq(passwordResetTokens.userId, userId), isNull(passwordResetTokens.usedAt)));
+      await clearEvents(`login:email:${updated[0].email}`);
+      return "reset" as const;
+    }
+
+    const [existing] = await tx.select({ usedAt: passwordResetTokens.usedAt }).from(passwordResetTokens).where(eq(passwordResetTokens.tokenHash, tokenHash));
+    if (!existing) return "invalid" as const;
+    return existing.usedAt ? ("used" as const) : ("expired" as const);
+  });
 }
 
 /* ------------------------------------------------------------------ login */
